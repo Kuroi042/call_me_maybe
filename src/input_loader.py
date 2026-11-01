@@ -7,17 +7,19 @@ def load_json(path:str):
 
 prompt =  load_json('../data/input_function/function_calling_tests.json')
 fonction = load_json(('../data/input_function/functions_definition.json'))
-for item in prompt:
-    print(item["prompt"])
-for i in fonction: 
-    params = i["parameters"]
-    returns = i["returns"]
-    for param , details  in params.items():
-        print(f"Parametre:{param} || type:{details["type"]}")
-    return_type =i["returns"]["type"]
-    print(f" - Returm type :{return_type}")
-    print("-"*32)
-    # for param_name , details in i["parameters"].items():
-    #     param_type = details["type"]
-    #     print(f"parameter:{param_name} | type:{param_type}")
-
+# for item in prompt:
+#     print(item["prompt"])
+# # for i in fonction: 
+# #     Name  =  i["name"]
+# #     print(f"Function:{Name}")
+# #     description =  i["description"]
+# #     print(f"Description: {description}")
+# #     params = i["parameters"]
+# #     returns = i["returns"]
+# #     for param , details  in params.items():
+# #         print(f"Parametre:{param} || type:{details["type"]}")
+# #     return_type =i["returns"]["type"]
+# #     print(f" - Returm type :{return_type}")
+# #     print("-"*32)
+# for func in fonction:
+#     Name = func["name"]
