@@ -6,7 +6,7 @@ class FunctionalCall(BaseModel):
     parameters:dict
 
 
-object = FunctionalCall(name=123,
+object = FunctionalCall(name="hello",
                         parameters={"a":2,"b":None} )
 print(object.name)
 print(object.parameters)
