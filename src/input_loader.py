@@ -4,22 +4,16 @@ def load_json(path:str):
     with open(path,'r',encoding='utf-8')as file:
         data =  json.load(file)
     return data
-
+all_function = {}
 prompt =  load_json('../data/input_function/function_calling_tests.json')
 fonction = load_json(('../data/input_function/functions_definition.json'))
-# for item in prompt:
-#     print(item["prompt"])
-# # for i in fonction: 
-# #     Name  =  i["name"]
-# #     print(f"Function:{Name}")
-# #     description =  i["description"]
-# #     print(f"Description: {description}")
-# #     params = i["parameters"]
-# #     returns = i["returns"]
-# #     for param , details  in params.items():
-# #         print(f"Parametre:{param} || type:{details["type"]}")
-# #     return_type =i["returns"]["type"]
-# #     print(f" - Returm type :{return_type}")
-# #     print("-"*32)
-# for func in fonction:
-#     Name = func["name"]
+for i in fonction:
+        name  = i["name"]
+        params = i["parameters"] #a .b
+        parameters_types ={}
+        for j in params:
+            parameters_types[j]=   params[j]["type"]
+        all_function[name]= parameters_types
+        input =f"""{all_function}"""
+print(input)
+# print(input)
