@@ -8,8 +8,9 @@ def load_json(path:str):
 generated_call = {
     "name": "fn_add_numbers",
     "parameters": {
-        "a": "hello",
-        "b": 3 
+        "a": 5,
+        "b":4
+        
     }
 }
 
@@ -35,13 +36,19 @@ type_mapping = {
 "number": (int, float),
 "string": str}
 generated_values =  generated_call["parameters"]
+#check the params:
+expected =  all_function[function_name].keys()
+provided =  generated_call["parameters"].keys()
+missing =  expected-provided
+if missing:
+    print(f"check the missing-parameter {missing} ")
 for key, value in generated_values.items():
     if key in all_function[function_name]: #check if 
         expected_type = all_function[function_name][key] #*retrieved the expected type
         # type(value) == type(all_function[function_name][key])
-        python_type = type_mapping[expected_type]
-        if  isinstance(value, python_type):
-            print(f"{key} expected:{expected_type}  , actual: {type(value)}")
+        python_type = type_mapping[expected_type]#*get the value for original function
+        if  isinstance(value, python_type):#*check the value of gen is it the same as our function
+            print(f"{key} expected: {expected_type}  , actual: {type(value)}")
         else:
-            print(f"{key} is unexpected params ")
+            print(f"{key} has an invalid type: expected number, got str ")
 
