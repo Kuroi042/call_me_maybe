@@ -2,11 +2,9 @@ import json
 from input_loader import load_json
 from pydantic import BaseModel ,ValidationError
 #*knows only the parametre must be dict dont check the expected type
-generated_call = {
-    "name": 2,
-    "parameters":{"a": 5}
-}
-
+generated_call ={"name": "fn_add_numbers", "parameters": {"a": 5, "b": 10}}
+#*Python unpacks the dictionary into keyword arguments.
+#* ===> FunctionalCall(**generated_call) 
 class FunctionalCall(BaseModel): 
     name:str
     parameters:dict
@@ -18,10 +16,11 @@ def validate_structure(generated_call):
         generated_call = FunctionalCall(**generated_call) 
         print(f"good call ,{generated_call}")  
         return generated_call  
-    except ValidationError as e:
+    except ValidationError as e: #return None on faillure
        print(f"expection:{e}")
+       return None
 
-validate_structure(generated_call)  
+# print(validate_structure(generated_call))  
 
 #### Custom Validator
 def build_function_schema(inputfile):
@@ -83,13 +82,12 @@ def error_check_function(generated_call, all_function):
     return True
 
 path = '../data/input_function/functions_definition.json'
-generated_call = {
-    "name": "fn_add_nussmbers",
-    "parameters":{"a": 5}
-}
-def validate_function_call(path:str,generated_call):
 
+def validate_function_call(path:str,generated_call):
     all_function = build_function_schema(path)
+    pydantic_check = validate_structure(generated_call)
+    if not pydantic_check:
+        return False
     isvalid = diff_check_function( generated_call,all_function)
     if not isvalid :
         return False
@@ -97,5 +95,5 @@ def validate_function_call(path:str,generated_call):
     if not verdict:
         return False
     return True
-# result  = validate_function_call(path,generated_call)
-# print(f"result {result}")
+result  = validate_function_call(path,generated_call)
+print(f"result {result}")
