@@ -2,7 +2,10 @@ import json
 from input_loader import load_json
 from pydantic import BaseModel ,ValidationError
 #*knows only the parametre must be dict dont check the expected type
-generated_call ={"name": "fn_add_numbers", "parameters": {"a": 5, "b": 10}}
+
+
+generated_call ={"name": "fn_add_numbers", "parameters": 
+                 {"a": 10, "b":True}}
 #*Python unpacks the dictionary into keyword arguments.
 #* ===> FunctionalCall(**generated_call) 
 class FunctionalCall(BaseModel): 
@@ -69,7 +72,6 @@ def error_check_function(generated_call, all_function):
     type_mapping = {
     "number": (int, float),
     "string": str}
-    isvalid = True
     function_gen_name =  generated_call["name"]
     function_gen_params =generated_call["parameters"]
     for key, value in function_gen_params.items():
@@ -77,8 +79,10 @@ def error_check_function(generated_call, all_function):
             expected_type = all_function[function_gen_name][key] #*retrieved the expected type
             python_type = type_mapping[expected_type]#*get the value for original function
             if not isinstance(value, python_type):
-                isvalid= False
-                return isvalid
+                return False
+            if type(value) is bool and expected_type == "number":
+                return False
+        
     return True
 
 path = '../data/input_function/functions_definition.json'
@@ -88,6 +92,7 @@ def validate_function_call(path:str,generated_call):
     pydantic_check = validate_structure(generated_call)
     if not pydantic_check:
         return False
+    generated_call =  pydantic_check.model_dump()
     isvalid = diff_check_function( generated_call,all_function)
     if not isvalid :
         return False
