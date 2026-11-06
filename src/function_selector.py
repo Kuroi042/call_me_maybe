@@ -16,24 +16,43 @@ def load_function(path:str):
         info.append(function_info)
     return info
 
-functions = load_function(path)
-print(len(functions))
-i =0
-metadata = ""
-while i <len(functions):                           
-    function_text = "Function: "+functions[i]["name"]
-    function_text+= "\n" + "Description: "+functions[i]["description"]
-    function_text+= "\n"+"Parameters:"
-    for element in functions[i]["params"]:
-        param_desc = functions[i]["params"][element]
 
-        function_text+= "\n  "+element+":"+param_desc
+def metadata_extractor(info):
+    print(len(info))
+    i =0
+    metadata = ""
+    while i <len(info):                           
+        function_text = "Function: "+info[i]["name"]
+        function_text+= "\n" + "Description: "+info[i]["description"]
+        function_text+= "\n"+"Parameters:"
+        for element in info[i]["params"]:
+            param_desc = info[i]["params"][element]
 
-    function_text+= "\n" + "Returns"+":"+ functions[i]["returns"]
-    function_text+="\n \n"
-    metadata +=function_text
-    i+=1
+            function_text+= "\n  "+element+":"+param_desc
 
-print(metadata)
+        function_text+= "\n" + "Returns"+":"+ info[i]["returns"]
+        function_text+="\n \n"
+        metadata +=function_text
+        i+=1
+    return metadata
 
 
+info  = load_function(path)
+infos = metadata_extractor(info)
+input = load_json('../data/input_function/function_calling_tests.json')
+# instruction = info + prompt
+prompts = []
+# final_prompt =[]
+final_prompts= []
+
+for i in input:
+    prompt =  i["prompt"]
+    prompts.append(prompt)
+
+for j in prompts:
+    final_prompt = infos + "\n" "User request: " + j
+    final_prompts.append(final_prompt)
+
+print(len(prompts))
+print(len(final_prompts))
+print(final_prompts[0])
