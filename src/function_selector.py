@@ -18,5 +18,22 @@ def load_function(path:str):
 
 functions = load_function(path)
 print(len(functions))
-print(functions[0]["params"])
-print(functions[0]["returns"])
+i =0
+metadata = ""
+while i <len(functions):                           
+    function_text = "Function: "+functions[i]["name"]
+    function_text+= "\n" + "Description: "+functions[i]["description"]
+    function_text+= "\n"+"Parameters:"
+    for element in functions[i]["params"]:
+        param_desc = functions[i]["params"][element]
+
+        function_text+= "\n  "+element+":"+param_desc
+
+    function_text+= "\n" + "Returns"+":"+ functions[i]["returns"]
+    function_text+="\n \n"
+    metadata +=function_text
+    i+=1
+
+print(metadata)
+
+
