@@ -1,5 +1,6 @@
 from input_loader import load_json
 
+all_inputs = load_json('../data/input_function/function_calling_tests.json')
 path='../data/input_function/functions_definition.json'
 def load_function(path:str):
     all_function =  load_json(path)
@@ -36,23 +37,24 @@ def metadata_extractor(info):
         i+=1
     return metadata
 
+def prompt_final_output(infos,all_inputs ):
+    prompts = []
+    final_prompts= []
+
+    for i in all_inputs:
+        prompt =  i["prompt"]
+        prompts.append(prompt)
+
+    for j in prompts:
+        final_prompt = infos + "\n" "User request: " + j
+        final_prompts.append(final_prompt)
+
+    return final_prompts
 
 info  = load_function(path)
 infos = metadata_extractor(info)
-input = load_json('../data/input_function/function_calling_tests.json')
-# instruction = info + prompt
-prompts = []
-# final_prompt =[]
-final_prompts= []
+final_prompts = prompt_final_output(infos, all_inputs)
 
-for i in input:
-    prompt =  i["prompt"]
-    prompts.append(prompt)
-
-for j in prompts:
-    final_prompt = infos + "\n" "User request: " + j
-    final_prompts.append(final_prompt)
-
-print(len(prompts))
+    # print(len(prompts))
 print(len(final_prompts))
-print(final_prompts[0])
+print(final_prompts)
