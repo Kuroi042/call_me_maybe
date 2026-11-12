@@ -19,7 +19,6 @@ def load_function(path:str):
 
 
 def metadata_extractor(info):
-    print(len(info))
     i =0
     metadata = ""
     while i <len(info):                           
@@ -56,5 +55,5 @@ infos = metadata_extractor(info)
 final_prompts = prompt_final_output(infos, all_inputs)
 
     # print(len(prompts))
-print(len(final_prompts))
+# print(len(final_prompts))
 print(final_prompts)
