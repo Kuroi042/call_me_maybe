@@ -10,7 +10,8 @@ encode_token  = instance.encode(prompt)
 # instance = Small_LLM_Model()
 token =  encode_token.to( torch.int64 ).tolist()
 
-namedict = {}
+# namedict = {}
+# param_name= {}
 # print(f"len encoded token : {len(encode_token[0])}")
 # for i in range(1):
 #     # token =instance.decode("}")
@@ -20,14 +21,19 @@ namedict = {}
         # print(i)
     # token[0].append(next_id) ##* get the next index of top_index list
     # print(f"token[0] {token[0]}")
-namelist = []
 for  i in info:
-    namelist.append(i["name"])
-    for i in namelist:
-        encode_token =  instance.encode(str(i))
-        tokenn = encode_token[0].to(torch.int64).tolist()
-    namedict[str(i)] = tokenn
-print(f"{namedict}")
+    namedict = {}
+    param_name= {}
+    encode_token =  instance.encode(str(i["name"]))
+    tokenn = encode_token[0].to(torch.int64).tolist()
+    namedict[str(i["name"])] = tokenn
+    # at this point we have the function-name with thier token 
+    func =  str(i["name"])
+    for  i in i["params"]:
+        print(i)
+    # param_name[func] =  
+    
+# print(f"{namedict}")
 
 # decoded_text =  instance.decode(token[0])
 # print(f"rsult:{decoded_text}")
