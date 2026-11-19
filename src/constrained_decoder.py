@@ -2,6 +2,7 @@ from llm_sdk import Small_LLM_Model
 import torch
 from pathlib import Path
 import json
+import re
 from function_selector import info,final_prompts,all_inputs
 print("SDK imported successfully!")
 instance = Small_LLM_Model()
@@ -44,12 +45,37 @@ params_dict , function_dict = extract_token(info, instance)
 
 #{!:0} ||| "!" is token  | 0 --> id
 #in reverse_vocab we entre the token id and we get the corespondant text 
-def reverse_vocab(instance, token_id:int):
+#in this implemetation is doubt that we have to load the dict each time to find a token 
+def reverse_vocab(instance):
     path = Path(instance.get_path_to_vocab_file())
     with open(path, "r", encoding="utf-8")  as file:
         token_toid=  json.load(file)
     id_totoken = {token_id: token for token, token_id in token_toid.items()}
-    print(f" get the token value for {token_id}, : |{id_totoken[token_id]}|")
+    return id_totoken
 
-token_id = 10
-reverse_vocab(instance=instance , token_id =  token_id)
+#this function use the returned dict from reverse vocab 
+#   and lookup for the value based on the token id 
+#   now we have a light implementation of reverse vocab we reverse the json only once
+def token_value_lookup(id_totoken:dict, token_id :int):
+    print(f" get the token value for {token_id}, : |{id_totoken[token_id]}|")
+    # iddict = reverse_vocab(instance)
+    # token_id = 10
+    # token_value_lookup(iddict ,token_id =  token_id)
+#now we are facing a struggle " {" " may not be represented as we thought
+# token" " " + token"}" | instead the tokenizer have a single token representing the text
+# schema_validator.py → validates the final generated result.
+
+# A prefix doesn't need to be complete JSON to be valid.
+#  It only needs to be possible to complete it into valid JSON.
+# print(info[0])
+# generated_text = [12,-5,3.14,3,"1e","--",1..2,"hello"]
+##### info has schema information a-> number
+##### parametr_token  has token info a = [64]
+def is_valid_number_prefix(gentext:str):
+    patt = r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][+-]?[0-9]*)?"
+    return (
+        gentext == ""
+        or re.fullmatch(patt, gentext) is not None
+        or gentext == "-"
+    )
+print(is_valid_prefix("-"))
