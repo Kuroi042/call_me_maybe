@@ -71,6 +71,8 @@ def token_value_lookup(id_totoken:dict, token_id :int):
 # generated_text = [12,-5,3.14,3,"1e","--",1..2,"hello"]
 ##### info has schema information a-> number
 ##### parametr_token  has token info a = [64]
+#--------------------> is_valid_number_prfix will help on choosing the correct value
+# that we will assign to the params
 def is_valid_number_prefix(gentext:str):
     patt = r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][+-]?[0-9]*)?"
     return (
@@ -78,4 +80,25 @@ def is_valid_number_prefix(gentext:str):
         or re.fullmatch(patt, gentext) is not None
         or gentext == "-"
     )
-print(is_valid_prefix("-"))
+## same here but for name params 
+def is_valid_string_prefix(gentext: str) -> bool:
+    pattern = r'"(?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{0,4})?)*"?'
+    return re.fullmatch(pattern, gentext) is not None
+
+def is_valid_json_prefix(gen_text: str):
+    jason = ""
+    print(gen_text[-2:])
+    if gen_text.startswith("{") and  gen_text.endswith('}') and gen_text[-2:].startswith(':') :
+        print('here')
+        return False
+    
+    if gen_text.startswith("{") and gen_text.endswith(("/", ",", ":", "{", "}" , '"')):
+        return True
+    return False
+
+listo = [
+
+    '{"name":}',
+]
+for  i in listo:
+    print(is_valid_json_prefix(i)   )   # True (incomplete escape)
