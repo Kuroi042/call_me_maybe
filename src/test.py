@@ -12,11 +12,15 @@ tokenizer =  instance.get_path_to_tokenizer_file() # the tokenizer's configurati
 path  =  Path(path)
 
 with open(path , 'r', encoding='utf-8') as file:
-    token_toid=  json.load(file)
+    token_toid=  json.load(file) # text -> id
 print(type(token_toid))
-print(len(token_toid))
+#we reverse the dict from token->id  --->  id->token 
+#in order to translate A Token ID the produced by the model into ---> text
+# #model generate 92 we can retrieve the corresponding token to text  
 # print(f"key type : {type(next(iter(token_toid.keys())))} value type: {type(next(iter(data.values())))}")
 id_totoken = {token_id: token for token, token_id in token_toid.items()}
-print(id_totoken)
+print(id_totoken.items()) #id-> text
+
+
 # print(mergepath)
 # print(tokenizer)

@@ -1,5 +1,7 @@
 from llm_sdk import Small_LLM_Model
 import torch
+from pathlib import Path
+import json
 from function_selector import info,final_prompts,all_inputs
 print("SDK imported successfully!")
 instance = Small_LLM_Model()
@@ -40,8 +42,14 @@ def extract_token(info, instance):
     # print(ultradict)
 params_dict , function_dict = extract_token(info, instance)
 
-print(function_dict)
-print('*'*10)
-print(params_dict)
+#{!:0} ||| "!" is token  | 0 --> id
+#in reverse_vocab we entre the token id and we get the corespondant text 
+def reverse_vocab(instance, token_id:int):
+    path = Path(instance.get_path_to_vocab_file())
+    with open(path, "r", encoding="utf-8")  as file:
+        token_toid=  json.load(file)
+    id_totoken = {token_id: token for token, token_id in token_toid.items()}
+    print(f" get the token value for {token_id}, : |{id_totoken[token_id]}|")
 
-
+token_id = 10
+reverse_vocab(instance=instance , token_id =  token_id)
