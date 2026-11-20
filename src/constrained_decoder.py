@@ -26,7 +26,7 @@ def extract_token(info, instance):
     return paramdict, namedict
     # print(ultradict)
 params_dict , function_dict = extract_token(info, instance)
-
+#identifies candidate functions.
 def get_matching_functions(generated_token, function_dict: dict):
     matches = []
     genlen = len(generated_token)
@@ -36,7 +36,7 @@ def get_matching_functions(generated_token, function_dict: dict):
             matches.append(key)
 
     return matches
-### --> here we get the remaining token to match them with the genrated ones
+### -->detects when a complete function name has been generated
 def get_next_tokens(generated, function_dict: dict):
     matches = []
     genlen = len(generated)
@@ -47,8 +47,24 @@ def get_next_tokens(generated, function_dict: dict):
             if next_token not in matches:
                 matches.append(next_token)
     return matches
+# detects when a complete function name has been generated
+def perfect_matche(generated , function_dict):
+    for key ,val  in function_dict.items():
+        if generated ==  val:
+            print(key)
+            return key
+    return None
 
-
+generated = [8822, 1889, 3744]
+dicto = {
+    "fn_greet": [8822, 1889, 3744],
+    "fn_reverse": [8822, 1889, 3904]
+}
+# print(perfect_matche(generated , dicto))
+#append value to generated to get the function name ex generated = [8822, 1889, 3744] 
+#     to use it in get matching to determin the function name
+##########################
+#append value to input id to  
 prompt  =  str(final_prompts[0])
 encode_token  = instance.encode(prompt)
 token =  encode_token.to( torch.int64 ).tolist()
@@ -57,21 +73,27 @@ token =  encode_token.to( torch.int64 ).tolist()
 # for i in range(1):
     # token =instance.decode("}")
 input_ids , generated = token ,[]
-logits = instance.get_logits_from_input_ids(input_ids[0]) #*get the list of logits
-logits =  torch.tensor(logits)
-# allowed containt the token the one value we sdould get from argmax 
-allowed = get_next_tokens(generated, function_dict)
-matches  = get_matching_functions(generated , function_dict )
 
-copylogits =  logits.clone()
-copylogits.fill_(float('-inf'))
-copylogits[allowed]=logits[allowed]
-values =  torch.argmax(copylogits)
-values =  values.to(torch.int64).item()
-generated.append(values)
-input_ids.append(values)
-print(f"generated : {generated}")
-print(f"input id  : {input_ids}")
+while perfect_matche(generated, function_dict) is None:
+    logits = instance.get_logits_from_input_ids(input_ids[0]) #*get the list of logits
+    logits =  torch.tensor(logits)
+    # allowed containt the token the one value we sdould get from argmax 
+    allowed = get_next_tokens(generated, function_dict)
+    matches  = get_matching_functions(generated , function_dict)
+    copylogits =  logits.clone()
+    copylogits.fill_(float('-inf'))
+    copylogits[allowed]=logits[allowed]
+    # if allowed :
+    if not allowed:
+        break
+    values =  torch.argmax(copylogits)
+    values =  values.to(torch.int64).item()
+    generated.append(values)
+
+    input_ids.append(values)
+    print(f"generated : {generated}")
+    # print(f"input id  : {input_ids}")
+    perfect_matche(generated,function_dict)
 
 
 
