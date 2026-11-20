@@ -122,19 +122,23 @@ def is_valid_number_prefix(gentext:str):
 
 token  = prompt_decoder(instance)
 name = constraint_decoder_fname(token, instance)
-# print(f"name : {name}")
+print(f"name : {name}")
 generated_p= []
 
-def get_matching_params(name ,params_dict:dict):
-    select_params  =  params_dict[name]
-    matchs= []
-    # genlen = len(generated_params)
-    for key, val in params_dict.items():
-        print(val.values())
 
-get_matching_params(name, params_dict)
-# print(val)
+#gen should contain one token for on  parametre name gen['10','12']
+def get_matching_params(name, generated_params, params_dict: dict):
+    select_params = params_dict[name]
+    matchs = []
+    genlen = len(generated_params)
+
+    for key, val in select_params.items():
+        if val[:genlen] == generated_params:
+            matchs.append(key)
+    return matchs
 
 
 
-
+generated_params = []
+allowed =  get_matching_params(name, generated_params,params_dict )
+print(f"allow:{allowed}")
