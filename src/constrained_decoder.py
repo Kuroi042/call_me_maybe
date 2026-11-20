@@ -80,25 +80,34 @@ def is_valid_number_prefix(gentext:str):
         or re.fullmatch(patt, gentext) is not None
         or gentext == "-"
     )
-## same here but for name params 
-def is_valid_string_prefix(gentext: str) -> bool:
-    pattern = r'"(?:[^"\\]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{0,4})?)*"?'
-    return re.fullmatch(pattern, gentext) is not None
+# print(function_dict)
+funct = [8822]
+# [8822, 2891, 32964]
+# [8822, 1889, 3744]
+# [8822, 1889, 3904]
+# [8822, 3062, 39794, 12993]
+# [8822, 5228, 7660, 3904, 6615, 41832]
 
-def is_valid_json_prefix(gen_text: str):
-    jason = ""
-    print(gen_text[-2:])
-    if gen_text.startswith("{") and  gen_text.endswith('}') and gen_text[-2:].startswith(':') :
-        print('here')
-        return False
-    
-    if gen_text.startswith("{") and gen_text.endswith(("/", ",", ":", "{", "}" , '"')):
-        return True
-    return False
+def get_matching_functions(generated_token, function_dict: dict):
+    matches = []
+    genlen = len(generated_token)
 
-listo = [
+    for key, values in function_dict.items():
+        if values[:genlen] == generated_token:
+            matches.append(key)
 
-    '{"name":}',
-]
-for  i in listo:
-    print(is_valid_json_prefix(i)   )   # True (incomplete escape)
+    return matches
+
+def get_next_tokens(generated, function_dict: dict):
+    matches = []
+    genlen = len(generated)
+
+    for key, values in function_dict.items():
+        if values[:genlen] == generated and len(values) > genlen:
+            next_token = values[genlen]
+            if next_token not in matches:
+                matches.append(next_token)
+
+    return matches
+
+print(get_next_tokens(funct , function_dict ))
