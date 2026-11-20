@@ -127,6 +127,7 @@ generated_p= []
 
 
 #gen should contain one token for on  parametre name gen['10','12']
+#return all parametre if the gen is empty [] , case for initialisation
 def get_matching_params(name, generated_params, params_dict: dict):
     select_params = params_dict[name]
     matchs = []
@@ -137,8 +138,41 @@ def get_matching_params(name, generated_params, params_dict: dict):
             matchs.append(key)
     return matchs
 
+#get the next param
+def get_next_param_tokens(name, gen, params_dict):
+    matches = []
+    genlen = len(gen)
+
+    for key, values in params_dict[name].items():
+        if values[:genlen] == gen and len(values) > genlen:
+            next_token = values[genlen]
+            if next_token not in matches:
+                matches.append(next_token)
+
+    return matches
+#return perfect match based on name of function check the params
+def perfect_match_params(gen ,name, paramsdict:dict):
+    for key ,val  in paramsdict[name].items():
+        if gen ==  val:
+            return key
+    return None
+
+inputs = gen_params = token[0].copy()  , []
+while perfect_match_params(name, gen_params,params_dict ) is None:
+    logits= instance.get_logits_from_input_ids(inputs)
+    logits =  torch.tensor(logits)
+    allowed =  get_matching_params(name, gen_params,params_dict )
+    copylogits =  logits.clone()
+    copylogits.fill_(float('-inf'))
+    copylogits[allowed]=logits[allowed]
+    if not allowed:
+            break
+    values =  torch.argmax(copylogits)
+    values =  values.to(torch.int64).item()
+    gen_params.append(values)
+    inputs.append(values)
+    name = perfect_match_params(gen_params,name,params_dict)
+    
 
 
-generated_params = []
-allowed =  get_matching_params(name, generated_params,params_dict )
 print(f"allow:{allowed}")
