@@ -4,26 +4,10 @@ from pathlib import Path
 import json
 import re
 from function_selector import info,final_prompts,all_inputs
-print("SDK imported successfully!")
+## -->here we select the matching function name  based on the generated token 
 instance = Small_LLM_Model()
-# print(type(final_prompts))
-prompt  =  str(final_prompts[0])
-encode_token  = instance.encode(prompt)
-# print(f"encode_token: {encode_token}")
-# instance = Small_LLM_Model()
-token =  encode_token.to( torch.int64 ).tolist()
+print("SDK imported successfully!")
 
-# namedict = {}
-# param_name= {}
-# print(f"len encoded token : {len(encode_token[0])}")
-# for i in range(1):
-#     # token =instance.decode("}")
-#     logits = instance.get_logits_from_input_ids(token[0]) #*get the list of logits
-#     logits =  torch.tensor(logits)
-    
-        # print(i)
-    # token[0].append(next_id) ##* get the next index of top_index list
-    # print(f"token[0] {token[0]}")
 def extract_token(info, instance):
     paramdict = {}
     namedict = {}
@@ -42,6 +26,51 @@ def extract_token(info, instance):
     return paramdict, namedict
     # print(ultradict)
 params_dict , function_dict = extract_token(info, instance)
+
+def get_matching_functions(generated_token, function_dict: dict):
+    matches = []
+    genlen = len(generated_token)
+
+    for key, values in function_dict.items():
+        if values[:genlen] == generated_token:
+            matches.append(key)
+
+    return matches
+### --> here we get the remaining token to match them with the genrated ones
+def get_next_tokens(generated, function_dict: dict):
+    matches = []
+    genlen = len(generated)
+
+    for key, values in function_dict.items():
+        if values[:genlen] == generated and len(values) > genlen:
+            next_token = values[genlen]
+            if next_token not in matches:
+                matches.append(next_token)
+    return matches
+
+
+prompt  =  str(final_prompts[0])
+encode_token  = instance.encode(prompt)
+token =  encode_token.to( torch.int64 ).tolist()
+
+
+for i in range(1):
+    # token =instance.decode("}")
+    generated = []
+    logits = instance.get_logits_from_input_ids(token[0]) #*get the list of logits
+    logits =  torch.tensor(logits)
+    allowed = get_next_tokens(generated, function_dict)
+
+    # print(logits)
+
+    print(allowed)
+    # copyligits  = logits.clone()
+    
+    
+        # print(i)
+    # token[0].append(next_id) ##* get the next index of top_index list
+    # print(f"token[0] {token[0]}")
+
 
 #{!:0} ||| "!" is token  | 0 --> id
 #in reverse_vocab we entre the token id and we get the corespondant text 
@@ -81,33 +110,8 @@ def is_valid_number_prefix(gentext:str):
         or gentext == "-"
     )
 # print(function_dict)
-funct = [8822]
-# [8822, 2891, 32964]
-# [8822, 1889, 3744]
-# [8822, 1889, 3904]
-# [8822, 3062, 39794, 12993]
-# [8822, 5228, 7660, 3904, 6615, 41832]
+# funct = [8822]
 
-def get_matching_functions(generated_token, function_dict: dict):
-    matches = []
-    genlen = len(generated_token)
 
-    for key, values in function_dict.items():
-        if values[:genlen] == generated_token:
-            matches.append(key)
 
-    return matches
 
-def get_next_tokens(generated, function_dict: dict):
-    matches = []
-    genlen = len(generated)
-
-    for key, values in function_dict.items():
-        if values[:genlen] == generated and len(values) > genlen:
-            next_token = values[genlen]
-            if next_token not in matches:
-                matches.append(next_token)
-
-    return matches
-
-print(get_next_tokens(funct , function_dict ))
