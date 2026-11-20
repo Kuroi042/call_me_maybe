@@ -8,7 +8,7 @@ from function_selector import info,final_prompts,all_inputs
 instance = Small_LLM_Model()
 print("SDK imported successfully!")
 
-def extract_token(info, instance):
+def extract_element(info, instance):
     paramdict = {}
     namedict = {}
     for  i in info: #extract the function names their token id
@@ -25,7 +25,7 @@ def extract_token(info, instance):
         paramdict[i["name"]] = param_name #merge the function name and params token 
     return paramdict, namedict
     # print(ultradict)
-params_dict , function_dict = extract_token(info, instance)
+params_dict , function_dict = extract_element(info, instance)
 #identifies candidate functions.
 def get_matching_functions(generated_token, function_dict: dict):
     matches = []
@@ -36,6 +36,7 @@ def get_matching_functions(generated_token, function_dict: dict):
             matches.append(key)
 
     return matches
+##compare the token inside each function name token and retuen the re
 ### -->detects when a complete function name has been generated
 def get_next_tokens(generated, function_dict: dict):
     matches = []
@@ -47,7 +48,8 @@ def get_next_tokens(generated, function_dict: dict):
             if next_token not in matches:
                 matches.append(next_token)
     return matches
-# detects when a complete function name has been generated
+
+#Final return key after get the perfect token+ namefuntcion
 def perfect_matche(generated , function_dict):
     for key ,val  in function_dict.items():
         if generated ==  val:
@@ -68,18 +70,27 @@ dicto = {
 prompt  =  str(final_prompts[0])
 encode_token  = instance.encode(prompt)
 token =  encode_token.to( torch.int64 ).tolist()
+##using perfect match we assure that we will keep looping until we find the match of the generated token 
+# with the token of the functions name , 
+#the  token extracted from the "promp+functions" encoded, we store it in input_id
+#then we extract the corepondant logits using getlogitsfrominputid Sdk function
+#we get the logits and using get_next_token() we get the the next token, 
+#now allowed is list of N token , we copy logis to copyligits and we assign -inf to all the logits
+## expect the allowed token and we choose the Argmax value and we append it to generated variable,
+# we append it to inputid to get related context token , while appending on Generate variable , we the token of the right namefunction
+# then we print the key of the appended list , ten we get the name
 
-#
-# for i in range(1):
-    # token =instance.decode("}")
-input_ids , generated = token ,[]
+
+
+input_ids , generated = token[0].copy() ,[]
 
 while perfect_matche(generated, function_dict) is None:
-    logits = instance.get_logits_from_input_ids(input_ids[0]) #*get the list of logits
+    logits = instance.get_logits_from_input_ids(input_ids) #*get the list of logits
     logits =  torch.tensor(logits)
     # allowed containt the token the one value we sdould get from argmax 
     allowed = get_next_tokens(generated, function_dict)
-    matches  = get_matching_functions(generated , function_dict)
+    print(f"allowed token : {allowed}")
+    # matches  = get_matching_functions(generated , function_dict)
     copylogits =  logits.clone()
     copylogits.fill_(float('-inf'))
     copylogits[allowed]=logits[allowed]
