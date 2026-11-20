@@ -53,23 +53,26 @@ prompt  =  str(final_prompts[0])
 encode_token  = instance.encode(prompt)
 token =  encode_token.to( torch.int64 ).tolist()
 
-
-for i in range(1):
+#
+# for i in range(1):
     # token =instance.decode("}")
-    generated = []
-    logits = instance.get_logits_from_input_ids(token[0]) #*get the list of logits
-    logits =  torch.tensor(logits)
-    allowed = get_next_tokens(generated, function_dict)
+input_ids , generated = token ,[]
+logits = instance.get_logits_from_input_ids(input_ids[0]) #*get the list of logits
+logits =  torch.tensor(logits)
+# allowed containt the token the one value we sdould get from argmax 
+allowed = get_next_tokens(generated, function_dict)
+matches  = get_matching_functions(generated , function_dict )
 
-    # print(logits)
+copylogits =  logits.clone()
+copylogits.fill_(float('-inf'))
+copylogits[allowed]=logits[allowed]
+values =  torch.argmax(copylogits)
+values =  values.to(torch.int64).item()
+generated.append(values)
+input_ids.append(values)
+print(f"generated : {generated}")
+print(f"input id  : {input_ids}")
 
-    print(allowed)
-    # copyligits  = logits.clone()
-    
-    
-        # print(i)
-    # token[0].append(next_id) ##* get the next index of top_index list
-    # print(f"token[0] {token[0]}")
 
 
 #{!:0} ||| "!" is token  | 0 --> id
