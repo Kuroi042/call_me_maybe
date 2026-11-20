@@ -53,23 +53,16 @@ def get_next_tokens(generated, function_dict: dict):
 def perfect_matche(generated , function_dict):
     for key ,val  in function_dict.items():
         if generated ==  val:
-            print(key)
             return key
     return None
 
-generated = [8822, 1889, 3744]
-dicto = {
-    "fn_greet": [8822, 1889, 3744],
-    "fn_reverse": [8822, 1889, 3904]
-}
+
 # print(perfect_matche(generated , dicto))
 #append value to generated to get the function name ex generated = [8822, 1889, 3744] 
 #     to use it in get matching to determin the function name
 ##########################
 #append value to input id to  
-prompt  =  str(final_prompts[0])
-encode_token  = instance.encode(prompt)
-token =  encode_token.to( torch.int64 ).tolist()
+
 ##using perfect match we assure that we will keep looping until we find the match of the generated token 
 # with the token of the functions name , 
 #the  token extracted from the "promp+functions" encoded, we store it in input_id
@@ -80,33 +73,32 @@ token =  encode_token.to( torch.int64 ).tolist()
 # we append it to inputid to get related context token , while appending on Generate variable , we the token of the right namefunction
 # then we print the key of the appended list , ten we get the name
 
+def prompt_decoder(instance):
+    prompt  =  str(final_prompts[0])
+    encode_token  = instance.encode(prompt)
+    token =  encode_token.to( torch.int64 ).tolist()
+    return token
 
+def constraint_decoder_fname(token ,instance ):
+    input_ids , generated = token[0].copy() ,[]
+    while perfect_matche(generated, function_dict) is None:
+        logits = instance.get_logits_from_input_ids(input_ids) #*get the list of logits
+        logits =  torch.tensor(logits)
+        # allowed containt the token the one value we sdould get from argmax 
+        allowed = get_next_tokens(generated, function_dict)
+        copylogits =  logits.clone()
+        copylogits.fill_(float('-inf'))
+        copylogits[allowed]=logits[allowed]
+        # if allowed :
+        if not allowed:
+            break
+        values =  torch.argmax(copylogits)
+        values =  values.to(torch.int64).item()
+        generated.append(values)
+        input_ids.append(values)
+        name = perfect_matche(generated,function_dict)
 
-input_ids , generated = token[0].copy() ,[]
-
-while perfect_matche(generated, function_dict) is None:
-    logits = instance.get_logits_from_input_ids(input_ids) #*get the list of logits
-    logits =  torch.tensor(logits)
-    # allowed containt the token the one value we sdould get from argmax 
-    allowed = get_next_tokens(generated, function_dict)
-    print(f"allowed token : {allowed}")
-    # matches  = get_matching_functions(generated , function_dict)
-    copylogits =  logits.clone()
-    copylogits.fill_(float('-inf'))
-    copylogits[allowed]=logits[allowed]
-    # if allowed :
-    if not allowed:
-        break
-    values =  torch.argmax(copylogits)
-    values =  values.to(torch.int64).item()
-    generated.append(values)
-
-    input_ids.append(values)
-    print(f"generated : {generated}")
-    # print(f"input id  : {input_ids}")
-    perfect_matche(generated,function_dict)
-
-
+    return name
 
 #{!:0} ||| "!" is token  | 0 --> id
 #in reverse_vocab we entre the token id and we get the corespondant text 
@@ -118,35 +110,30 @@ def reverse_vocab(instance):
     id_totoken = {token_id: token for token, token_id in token_toid.items()}
     return id_totoken
 
-#this function use the returned dict from reverse vocab 
-#   and lookup for the value based on the token id 
-#   now we have a light implementation of reverse vocab we reverse the json only once
-def token_value_lookup(id_totoken:dict, token_id :int):
-    print(f" get the token value for {token_id}, : |{id_totoken[token_id]}|")
-    # iddict = reverse_vocab(instance)
-    # token_id = 10
-    # token_value_lookup(iddict ,token_id =  token_id)
-#now we are facing a struggle " {" " may not be represented as we thought
-# token" " " + token"}" | instead the tokenizer have a single token representing the text
-# schema_validator.py → validates the final generated result.
-
-# A prefix doesn't need to be complete JSON to be valid.
-#  It only needs to be possible to complete it into valid JSON.
-# print(info[0])
-# generated_text = [12,-5,3.14,3,"1e","--",1..2,"hello"]
-##### info has schema information a-> number
-##### parametr_token  has token info a = [64]
-#--------------------> is_valid_number_prfix will help on choosing the correct value
-# that we will assign to the params
 def is_valid_number_prefix(gentext:str):
     patt = r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][+-]?[0-9]*)?"
     return (
         gentext == ""
         or re.fullmatch(patt, gentext) is not None
-        or gentext == "-"
-    )
-# print(function_dict)
-# funct = [8822]
+        or gentext == "-")
+
+
+
+
+token  = prompt_decoder(instance)
+name = constraint_decoder_fname(token, instance)
+# print(f"name : {name}")
+generated_p= []
+
+def get_matching_params(name ,params_dict:dict):
+    select_params  =  params_dict[name]
+    matchs= []
+    # genlen = len(generated_params)
+    for key, val in params_dict.items():
+        print(val.values())
+
+get_matching_params(name, params_dict)
+# print(val)
 
 
 
