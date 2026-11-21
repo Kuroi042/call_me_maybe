@@ -139,15 +139,20 @@ def get_matching_params(name, generated_params, params_dict: dict):
     return matchs
 
 #get the next param
-def get_next_param_tokens(name, gen, params_dict):
+def get_next_param_tokens(name, gen, params_dict, completed_params):
     matches = []
     genlen = len(gen)
 
     for key, values in params_dict[name].items():
+        if key in completed_params:
+            continue
+
         if values[:genlen] == gen and len(values) > genlen:
             next_token = values[genlen]
             if next_token not in matches:
                 matches.append(next_token)
+
+    return matches
 
     return matches
 #return perfect match based on name of function check the params
@@ -157,11 +162,13 @@ def perfect_match_params(gen ,name, paramsdict:dict):
             return key
     return None
 
-inputs = gen_params = token[0].copy()  , []
-while perfect_match_params(name, gen_params,params_dict ) is None:
+inputs =  token[0].copy()
+gen_params= []
+completed_params = []
+while perfect_match_params( gen_params,name,params_dict ) is None:
     logits= instance.get_logits_from_input_ids(inputs)
     logits =  torch.tensor(logits)
-    allowed =  get_matching_params(name, gen_params,params_dict )
+    allowed =  get_next_param_tokens(name, gen_params,params_dict ,completed_params)
     copylogits =  logits.clone()
     copylogits.fill_(float('-inf'))
     copylogits[allowed]=logits[allowed]
@@ -170,9 +177,15 @@ while perfect_match_params(name, gen_params,params_dict ) is None:
     values =  torch.argmax(copylogits)
     values =  values.to(torch.int64).item()
     gen_params.append(values)
+    print(f"gen_params: {gen_params}")
     inputs.append(values)
-    name = perfect_match_params(gen_params,name,params_dict)
-    
+    # name = perfect_match_params(gen_params,name,params_dict)
+    print(f"gen_params : {gen_params}")
+    print(f"input : {inputs}")
+    selected_params = perfect_match_params(gen_params, name , params_dict) 
+    if selected_params:
+        gen_params= []
+        completed_params.append(selected_params)
+    print(f"completeed params{completed_params}")
 
-
-print(f"allow:{allowed}")
+# print(f"allow:{allowed}")
