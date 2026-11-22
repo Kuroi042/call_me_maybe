@@ -191,7 +191,7 @@ def param_constraint_decoder(token , instance):
         if selected_params:
             gen_params= []
             completed_params.append(selected_params)
-    return completed_params
+    return completed_params , inputs
 
 def check_params_type(completed_params , info, name):
     list_type= []
@@ -201,6 +201,36 @@ def check_params_type(completed_params , info, name):
     for i in completed_params:
         typo = info_dict[name]["params"][i]
         list_type.append(typo)
-    print(list_type)
-completed_params = param_constraint_decoder(token , instance)
-check_params_type(completed_params , info, name)
+    return (list_type)
+completed_params, inputs = param_constraint_decoder(token , instance)
+verdict = check_params_type(completed_params , info, name)
+
+
+def get_the_params_values(inputs , instance):
+    gen_params = [] #token id 
+    allowed = []
+    # while is_valid_number_prefix(decode_params) is False:
+    logits =  instance.get_logits_from_input_ids(inputs)
+    logits = torch.tensor(logits)
+    copylogits =  logits.clone()
+    sorted_indices = torch.argsort(copylogits, descending=True)
+
+    for candidate in sorted_indices:
+        candidate =candidate.item()
+        test_params = gen_params + [candidate]
+        decoded = instance.decode(test_params)
+        if is_valid_number_prefix(str(decoded)) is True:
+            allowed.append(candidate)
+
+    print(allowed)
+    return allowed
+        
+            
+    # copylogits.fill_(float('-inf'))
+    # copylogits[allowed] =    is_valid_number_prefix()
+        
+allowed = get_the_params_values(inputs , instance)
+
+# test = ["15","-","21.","12.a","--5","1e"]
+# for  i in test:
+#     print(is_valid_number_prefix(i))
