@@ -3,7 +3,7 @@ import torch
 from pathlib import Path
 import json
 import re
-from function_selector import info,final_prompts,all_inputs
+from function_selector import infos , info,final_prompts,all_inputs
 ## -->here we select the matching function name  based on the generated token 
 instance = Small_LLM_Model()
 print("SDK imported successfully!")
@@ -122,7 +122,7 @@ def is_valid_number_prefix(gentext:str):
 
 token  = prompt_decoder(instance)
 name = constraint_decoder_fname(token, instance)
-print(f"name : {name}")
+# print(f"name : {name}")
 generated_p= []
 
 
@@ -151,7 +151,6 @@ def get_next_param_tokens(name, gen, params_dict, completed_params):
             next_token = values[genlen]
             if next_token not in matches:
                 matches.append(next_token)
-
     return matches
 
     return matches
@@ -161,31 +160,47 @@ def perfect_match_params(gen ,name, paramsdict:dict):
         if gen ==  val:
             return key
     return None
+## we apply the same thing for the params , by passing the name function , and while Allowed is empty
+## we get all the params inside the function "get_next_param_tokens" then we search for the logis coresponding the firs params
+# # using copylogits  aftr finding argmax we append the value to gen_params and input also , 
+# so we can encode a new prompt for next params , ten we keep the same process again , 
+# until the perfect_match_params is not None
+def params_type_checker(gen_params ):
+    for p in gen_params:
+        print(f"{p} : {type(p)}")
 
-inputs =  token[0].copy()
-gen_params= []
-completed_params = []
-while perfect_match_params( gen_params,name,params_dict ) is None:
-    logits= instance.get_logits_from_input_ids(inputs)
-    logits =  torch.tensor(logits)
-    allowed =  get_next_param_tokens(name, gen_params,params_dict ,completed_params)
-    copylogits =  logits.clone()
-    copylogits.fill_(float('-inf'))
-    copylogits[allowed]=logits[allowed]
-    if not allowed:
-            break
-    values =  torch.argmax(copylogits)
-    values =  values.to(torch.int64).item()
-    gen_params.append(values)
-    print(f"gen_params: {gen_params}")
-    inputs.append(values)
-    # name = perfect_match_params(gen_params,name,params_dict)
-    print(f"gen_params : {gen_params}")
-    print(f"input : {inputs}")
-    selected_params = perfect_match_params(gen_params, name , params_dict) 
-    if selected_params:
-        gen_params= []
-        completed_params.append(selected_params)
-    print(f"completeed params{completed_params}")
+def param_constraint_decoder(token , instance):
+    inputs =  token[0].copy()
+    gen_params= []
+    completed_params = []
+    while perfect_match_params( gen_params,name,params_dict ) is None:
+        logits= instance.get_logits_from_input_ids(inputs)
+        logits =  torch.tensor(logits)
+        allowed =  get_next_param_tokens(name, gen_params,params_dict ,completed_params)
+        # print(f"allowed : {allowed}")
+        copylogits =  logits.clone()
+        copylogits.fill_(float('-inf'))
+        copylogits[allowed]=logits[allowed]
+        if not allowed:
+                break
+        values =  torch.argmax(copylogits)
+        values =  values.to(torch.int64).item()
+        gen_params.append(values)
+        inputs.append(values)
+        selected_params = perfect_match_params(gen_params, name , params_dict) 
+        if selected_params:
+            gen_params= []
+            completed_params.append(selected_params)
+    return completed_params
 
-# print(f"allow:{allowed}")
+def check_params_type(completed_params , info, name):
+    list_type= []
+    info_dict = {
+    item["name"]: item for item in info
+    }
+    for i in completed_params:
+        typo = info_dict[name]["params"][i]
+        list_type.append(typo)
+    print(list_type)
+completed_params = param_constraint_decoder(token , instance)
+check_params_type(completed_params , info, name)
